@@ -214,10 +214,8 @@ Item {
                 property int step: root.labelEvery > 0
                                    ? root.labelEvery
                                    : Math.max(1, Math.ceil((count - 1) / 5))
-                visible: root.labelEvery > 0
-                         ? (index % root.labelEvery === 0 || index === count - 1)
-                         : index === 0 || index === count - 1 || index % step === 0
-                x: Math.min(Math.max((count <= 1 ? 0.5 : index / (count - 1)) * xLabels.width - width / 2, -4), xLabels.width - width + 4)
+                visible: index % step === 0
+                x: (count <= 1 ? xLabels.width / 2 : index / (count - 1) * xLabels.width) - width / 2
                 width: 30
                 text: modelData
                 color: Theme.faint

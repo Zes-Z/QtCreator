@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101b25" />
+    <title>SinMin · 刷着记日语</title>
+    <meta name="description" content="上下循环切换日语词条，左右滑探索扩展内容。" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <div id="progress-track" class="progress-track" aria-label="词条位置"><div id="progress-fill"></div></div>
+      <div class="corner-info app-info" aria-label="应用信息">
+        <span class="brand-symbol">新</span>
+        <div><strong>SinMin</strong><small>日语 · 循环学习</small></div>
+      </div>
+      <div class="corner-info user-info" aria-label="用户信息">
+        <div><strong>访客</strong><small>用户功能待接入</small></div>
+        <button id="help-button" class="icon-button" type="button" aria-label="查看操作说明">?</button>
+      </div>
+
+      <main class="learning-layout">
+        <section class="stage" aria-label="背词卡片">
+          <div id="card-viewport" class="card-viewport" tabindex="0" aria-label="词条卡片，内部内容可上下连续滚动">
+            <div id="card-content" class="card-content" aria-live="polite"></div>
+          </div>
+        </section>
+      </main>
+
+      <div id="help-dialog" class="help-overlay" hidden>
+        <div class="help-panel" role="dialog" aria-modal="true" aria-labelledby="help-title">
+          <button id="close-help" class="close-help" type="button" aria-label="关闭">×</button>
+          <p class="help-kicker">HOW TO STUDY</p>
+          <h2 id="help-title">像刷短视频一样，<br />一张卡记一个词。</h2>
+          <p>外部卡片保持固定，内部词条可上下滚动且不显示滚动条。每个词条只出现一次；到达第一条或最后一条时停止。向左滑看词源与用法故事，向右滑返回词卡。</p>
+          <p>先看表记和读音，自己回忆含义，再点击“揭晓释义”。学习记录与用户功能留待后续实现。</p>
+          <button id="start-button" class="start-button" type="button">开始学习</button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,207 @@
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  color: #23475c;
+  background: #eaf6fc;
+  font-size: 16px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { min-height: 100svh; overflow: hidden; }
+button { font: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+.app-shell {
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 26%, #f8fdff 0%, #eaf6fc 45%, #d7ebf6 100%);
+}
+.progress-track { position: absolute; z-index: 3; inset: 0 0 auto; height: 4px; background: #bedeea; }
+.progress-track > div { width: 0; height: 100%; background: #4b9dbe; transition: width .28s ease; }
+.corner-info { position: absolute; z-index: 2; top: clamp(19px, 3vh, 34px); display: flex; align-items: center; gap: 12px; }
+.app-info { left: clamp(17px, 3vw, 48px); }
+.user-info { right: clamp(17px, 3vw, 48px); text-align: right; }
+.corner-info strong { display: block; font: 600 1.15rem Georgia, serif; color: #265675; }
+.corner-info small { display: block; margin-top: 4px; color: #7299ad; font-size: .78rem; }
+.user-info strong { font-family: inherit; font-size: .9rem; }
+.brand-symbol { display: grid; place-items: center; width: 35px; height: 35px; border: 1px solid #9cc8dc; border-radius: 9px; color: #2d7597; font: 1.1rem "Yu Mincho", serif; background: #f5fcffb8; }
+.icon-button { flex: none; width: 31px; height: 31px; margin-left: 5px; border: 1px solid #a9cedf; border-radius: 50%; background: #f5fbff; color: #4f829b; }
+.icon-button:hover { background: #e3f3fb; }
+.learning-layout { display: flex; justify-content: center; align-items: center; height: 100svh; padding: 84px 16px 20px; }
+.stage { display: flex; flex-direction: column; width: min(100%, 590px); height: min(100%, 780px); min-height: 0; }
+.card-viewport {
+  flex: 1; min-height: 0; overflow: hidden; outline: none;
+  border: 1px solid #c6e1ed; border-radius: 24px;
+  background: #fbfeff; color: #244b5e;
+  box-shadow: 0 24px 65px #5999b52a, 0 0 0 7px #ffffff8c;
+  touch-action: none; user-select: none;
+}
+.card-viewport:focus-visible { box-shadow: 0 0 0 3px #6eb2d2, 0 24px 65px #5999b52a; }
+.card-viewport.edge-next { animation: edge-next .19s ease-out both; }
+.card-viewport.edge-prev { animation: edge-prev .19s ease-out both; }
+@keyframes edge-next { 0% { transform: translateY(0); } 62% { transform: translateY(-14px); } 100% { transform: translateY(-7px); } }
+@keyframes edge-prev { 0% { transform: translateY(0); } 62% { transform: translateY(14px); } 100% { transform: translateY(7px); } }
+.card-content { height: 100%; overflow: hidden; scrollbar-width: none; }
+.card-content::-webkit-scrollbar { display: none; }
+.card { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; padding: clamp(22px, 3.4vh, 39px) clamp(25px, 4vw, 47px); animation: card-in .22s ease both; }
+@keyframes card-in { from { opacity: .64; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #8caaba; font: .72rem ui-monospace, monospace; letter-spacing: .11em; }
+.card-tag { padding: 7px 10px; border: 1px solid #c0deea; border-radius: 6px; background: #eef8fc; color: #4a88a5; font: .77rem -apple-system, sans-serif; letter-spacing: .01em; white-space: nowrap; }
+.word-center { flex: 1; min-height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8px 0; }
+.word { margin: 0; color: #285b74; font: 600 clamp(3.6rem, 8vw, 6.6rem)/1.16 "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif; letter-spacing: .035em; }
+.reading { margin-top: 9px; color: #75a0b2; font-size: 1.3rem; letter-spacing: .1em; }
+.meaning-area { flex: none; border-top: 1px solid #d9ebf2; padding-top: 17px; }
+.reveal-button { width: 100%; min-height: 53px; border: 0; border-radius: 11px; background: #67aacc; color: #fff; font-weight: 650; letter-spacing: .05em; }
+.reveal-button:hover { background: #4d96bb; }
+.reveal-prompt { margin: 12px 0 0; text-align: center; color: #90aebb; font-size: .84rem; }
+.senses { overflow: hidden; scrollbar-width: none; }
+.senses::-webkit-scrollbar { display: none; }
+.sense { padding: 0 0 11px; margin-bottom: 11px; border-bottom: 1px solid #e7f1f5; }
+.sense:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: 0; }
+.sense-zh { margin: 0; color: #28536a; font-size: 1.08rem; line-height: 1.5; font-weight: 650; }
+.pos-prefix { color: #5a9abb; font-weight: 750; }
+.sense-ja { margin: 5px 0 0; color: #7798a7; font-size: .86rem; line-height: 1.5; }
+.example { margin: 8px 0 0; padding-left: 11px; border-left: 2px solid #a7d0e1; color: #587b8d; font-size: .85rem; line-height: 1.5; }
+.example small { display: block; margin-top: 2px; color: #94acb5; font-size: .78rem; }
+.side-card { background: linear-gradient(155deg, #f4fbff, #e8f6fc); }
+.side-title { margin: 36px 0 17px; color: #2f6985; font: 600 2rem/1.35 "Hiragino Mincho ProN", "Yu Mincho", serif; }
+.side-body { margin: 0; color: #537b8e; font-size: 1.04rem; line-height: 1.9; }
+.source-link { display: inline-block; margin-top: 22px; color: #398bab; font-size: .88rem; }
+.side-meta { margin-top: auto; padding-top: 24px; color: #82a3b2; font-size: .84rem; line-height: 1.5; }
+.help-overlay { position: fixed; z-index: 5; inset: 0; display: grid; place-items: center; padding: 20px; background: #21485b9c; }
+.help-panel { position: relative; width: min(460px, 100%); padding: 33px; border: 1px solid #c6e0eb; border-radius: 16px; background: #f7fcff; box-shadow: 0 28px 75px #204a5b48; }
+.close-help { position: absolute; top: 11px; right: 16px; border: 0; background: none; color: #7094a4; font-size: 1.8rem; }
+.help-kicker { color: #5b98b5; font: .72rem ui-monospace, monospace; letter-spacing: .17em; }
+.help-panel h2 { margin: 16px 0 20px; color: #2c607a; font-size: 1.7rem; line-height: 1.4; }
+.help-panel p:not(.help-kicker) { color: #5f8190; line-height: 1.8; }
+.start-button { width: 100%; min-height: 47px; margin-top: 10px; border: 0; border-radius: 9px; background: #65a9c9; color: white; font-weight: 650; }
+@media (max-width: 700px) {
+  .corner-info { top: 15px; }
+  .app-info { left: 12px; }
+  .user-info { right: 12px; }
+  .corner-info strong { font-size: 1rem; }
+  .corner-info small { font-size: .68rem; }
+  .brand-symbol { width: 30px; height: 30px; }
+  .learning-layout { padding: 68px 10px max(12px, env(safe-area-inset-bottom)); }
+  .stage { width: 100%; height: 100%; }
+  .card-viewport { border-radius: 17px; }
+  .card { padding: 20px 23px 17px; }
+  .word { font-size: clamp(3.5rem, 16vw, 5.6rem); }
+  .reading { font-size: 1.16rem; }
+  .sense-zh { font-size: 1rem; }
+}
+@media (max-height: 650px) {
+  .learning-layout { padding-top: 62px; padding-bottom: 8px; }
+  .card { padding-top: 15px; padding-bottom: 12px; }
+  .word { font-size: clamp(3rem, 11vh, 4.7rem); }
+  .word-center { padding: 3px 0; }
+  .reading { margin-top: 3px; }
+  .meaning-area { padding-top: 10px; }
+  .sense { padding-bottom: 6px; margin-bottom: 6px; }
+  .sense-ja { margin-top: 3px; font-size: .78rem; }
+  .example { margin-top: 4px; font-size: .78rem; }
+  .example small { font-size: .72rem; }
+}
+@media (prefers-reduced-motion: reduce) { .card, .card-viewport.edge-next, .card-viewport.edge-prev { animation: none; } }
+
+/* A real vertical feed: cards are sections in one scrolling canvas. */
+.learning-layout { padding: 0; height: 100svh; display: block; }
+.stage { width: 100%; height: 100%; max-height: none; }
+.card-viewport {
+  width: 100%; height: 100%; border: 0; border-radius: 0; box-shadow: none;
+  overflow-x: hidden; overflow-y: auto; background: transparent;
+  scroll-snap-type: y mandatory; overscroll-behavior-y: contain;
+  touch-action: pan-y; scrollbar-width: none;
+}
+.card-viewport::-webkit-scrollbar { display: none; }
+.card-viewport:focus-visible { box-shadow: inset 0 0 0 3px #6eb2d2; }
+.card-content { height: 100%; overflow: visible; }
+.feed-item {
+  display: flex; justify-content: center; align-items: center;
+  width: 100%; height: 100%; padding: 84px 16px 20px;
+  scroll-snap-align: start; scroll-snap-stop: always;
+}
+.feed-item .card {
+  width: min(100%, 590px); height: 100%; max-height: 780px;
+  border: 1px solid #c6e1ed; border-radius: 24px;
+  background: #fbfeff;
+  box-shadow: 0 24px 65px #5999b52a, 0 0 0 7px #ffffff8c;
+}
+.feed-item .side-card { background: linear-gradient(155deg, #f4fbff, #e8f6fc); }
+.feed-item.boundary-settle .card { animation: boundary-settle .26s ease-out both; }
+@keyframes boundary-settle {
+  0% { transform: translateY(10px); }
+  58% { transform: translateY(-3px); }
+  100% { transform: translateY(0); }
+}
+@media (max-width: 700px) {
+  .feed-item { padding: 68px 10px max(12px, env(safe-area-inset-bottom)); }
+  .feed-item .card { border-radius: 17px; }
+}
+@media (max-height: 650px) {
+  .feed-item { padding-top: 62px; padding-bottom: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .feed-item.boundary-settle .card { animation: none; } }
+
+/* The outer card stays fixed. Its content is the continuous, scrollbar-free feed. */
+.learning-layout { display: flex; justify-content: center; align-items: center; padding: 84px 16px 20px; }
+.stage { display: flex; width: min(100%, 590px); height: min(100%, 780px); }
+.card-viewport {
+  flex: 1; width: 100%; height: auto; min-height: 0; overflow: hidden;
+  border: 1px solid #c6e1ed; border-radius: 24px;
+  background: #fbfeff;
+  box-shadow: 0 24px 65px #5999b52a, 0 0 0 7px #ffffff8c;
+  touch-action: pan-y;
+}
+.card-content {
+  height: 100%; overflow-x: hidden; overflow-y: auto;
+  scroll-snap-type: y mandatory; overscroll-behavior-y: contain;
+  touch-action: pan-y; scrollbar-width: none;
+}
+.card-content::-webkit-scrollbar { display: none; }
+.feed-item { width: 100%; height: 100%; padding: 0; scroll-snap-align: start; scroll-snap-stop: normal; }
+.feed-item.cycle-start, .feed-item.cycle-end { scroll-snap-stop: always; }
+.feed-item .card {
+  width: 100%; height: 100%; max-height: none;
+  border: 0; border-radius: 0; box-shadow: none; background: transparent; animation: none;
+}
+.feed-item .side-card { background: linear-gradient(155deg, #f4fbff, #e8f6fc); }
+@media (max-width: 700px) {
+  .learning-layout { padding: 68px 10px max(12px, env(safe-area-inset-bottom)); }
+  .stage { width: 100%; height: 100%; }
+  .card-viewport { border-radius: 17px; }
+}
+@media (max-height: 650px) {
+  .learning-layout { padding-top: 62px; padding-bottom: 8px; }
+}
+
+/* Compact headword, larger information area, and a card centered on the page. */
+.learning-layout { padding: 72px 16px; }
+.word-center { flex: 0 0 32%; min-height: 0; padding: 4px 0 8px; }
+.word { font-size: clamp(2rem, 4.2vw, 3.05rem); line-height: 1.2; }
+.word ruby { ruby-position: over; }
+.word rt { color: #6b9fb8; font: 500 .36em/1.3 -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; letter-spacing: .06em; }
+.meaning-area { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 20px; }
+.info-caption { color: #80a5b6; font-size: .8rem; letter-spacing: .08em; }
+.context-preview { margin: 17px 0 0; color: #416e83; font-size: 1.13rem; line-height: 1.75; }
+.meaning-area .reveal-button { margin-top: auto; }
+.meaning-area .reveal-prompt { margin-bottom: 4px; }
+.senses { flex: 1; min-height: 0; }
+.forms-line { margin: 8px 0 0; padding-top: 11px; border-top: 1px solid #e7f1f5; color: #6b95a8; font-size: .83rem; }
+.card-viewport.edge-nudge-up { animation: nudge-up .22s ease-out; }
+.card-viewport.edge-nudge-down { animation: nudge-down .22s ease-out; }
+@keyframes nudge-up { 50% { transform: translateY(-7px); } }
+@keyframes nudge-down { 50% { transform: translateY(7px); } }
+@media (max-width: 700px) {
+  .learning-layout { padding: 62px 10px; }
+  .word { font-size: clamp(1.9rem, 8vw, 2.55rem); }
+  .word-center { flex-basis: 28%; }
+  .meaning-area { padding-top: 15px; }
+}
+@media (max-height: 650px) {
+  .learning-layout { padding-top: 58px; padding-bottom: 58px; }
+  .word-center { flex-basis: 25%; }
+  .word { font-size: 2rem; }
+  .context-preview { margin-top: 8px; font-size: 1rem; }
+  .meaning-area { padding-top: 10px; }
+}

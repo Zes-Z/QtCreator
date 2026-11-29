@@ -3,40 +3,103 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#101b25" />
+    <meta name="theme-color" content="#edf8f7" />
     <title>SinMin · 刷着记日语</title>
-    <meta name="description" content="上下循环切换日语词条，左右滑探索扩展内容。" />
+    <meta name="description" content="上下滑动学习日语词条，左右滑探索扩展内容。" />
     <link rel="stylesheet" href="/styles.css" />
     <script src="/app.js" defer></script>
   </head>
   <body>
     <div class="app-shell">
-      <div id="progress-track" class="progress-track" aria-label="词条位置"><div id="progress-fill"></div></div>
-      <div class="corner-info app-info" aria-label="应用信息">
+      <div id="progress-track" class="progress-track" role="progressbar" aria-label="已熟记词条进度" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div id="progress-fill"></div></div>
+      <div class="corner-info app-info">
         <span class="brand-symbol">新</span>
-        <div><strong>SinMin</strong><small>日语 · 循环学习</small></div>
+        <div><strong>SinMin</strong><small>日语 · 滑动学习</small></div>
       </div>
-      <div class="corner-info user-info" aria-label="用户信息">
-        <div><strong>访客</strong><small>用户功能待接入</small></div>
-        <button id="help-button" class="icon-button" type="button" aria-label="查看操作说明">?</button>
+      <button id="profile-button" class="corner-info user-info profile-button" type="button" aria-haspopup="dialog" aria-controls="settings-dialog" aria-expanded="false">
+        <span class="profile-copy"><strong>本机学习档案</strong><small id="profile-summary">今日学习 0 词</small></span>
+        <span class="profile-avatar" aria-hidden="true">人</span>
+      </button>
+      <div id="word-status" class="word-status" aria-live="polite" aria-atomic="true" hidden>
+        <span id="word-position"></span>
+        <span id="word-mark"></span>
       </div>
 
-      <main class="learning-layout">
-        <section class="stage" aria-label="背词卡片">
-          <div id="card-viewport" class="card-viewport" tabindex="0" aria-label="词条卡片，内部内容可上下连续滚动">
+      <main id="learning-layout" class="learning-layout">
+        <section class="stage" aria-label="日语词条学习">
+          <div id="card-viewport" class="card-viewport" tabindex="0" aria-label="上下滑动切换词条">
             <div id="card-content" class="card-content" aria-live="polite"></div>
           </div>
         </section>
       </main>
+      <div id="rating-bar" class="rating-actions rating-bar" aria-label="标记当前词条的熟练程度" hidden>
+        <button class="rating-button" type="button" data-rating="熟记" aria-pressed="false">熟记</button>
+        <button class="rating-button" type="button" data-rating="模糊" aria-pressed="false">模糊</button>
+        <button class="rating-button" type="button" data-rating="不认识" aria-pressed="false">不认识</button>
+      </div>
+
+      <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-title">
+        <div class="settings-header">
+          <div><p class="settings-eyebrow">LOCAL PROFILE</p><h2 id="settings-title">学习设置</h2><p class="settings-subtitle">记录与偏好保存在此浏览器</p></div>
+          <button id="close-settings" class="settings-close" type="button" aria-label="关闭学习设置">×</button>
+        </div>
+        <div class="settings-scroll">
+          <section class="settings-section" aria-labelledby="overview-title">
+            <div class="settings-section-title"><h3 id="overview-title">学习概况</h3><span id="overview-date"></span></div>
+            <div class="overview-grid">
+              <div class="overview-tile"><strong id="stat-mastered">0</strong><span>已熟记</span></div>
+              <div class="overview-tile"><strong id="stat-fuzzy">0</strong><span>模糊</span></div>
+              <div class="overview-tile"><strong id="stat-unknown">0</strong><span>不认识</span></div>
+            </div>
+            <div class="daily-goals">
+              <div class="goal-line"><span>今日新词</span><strong id="new-goal-label">0 / 20</strong></div><div class="goal-track"><span id="new-goal-fill"></span></div>
+              <div class="goal-line"><span>今日复习</span><strong id="review-goal-label">0 / 30</strong></div><div class="goal-track"><span id="review-goal-fill"></span></div>
+            </div>
+          </section>
+
+          <section class="settings-section" aria-labelledby="display-title">
+            <div class="settings-section-title"><h3 id="display-title">词条呈现</h3></div>
+            <fieldset class="settings-fieldset"><legend>学习模式</legend>
+              <div class="segmented-control">
+                <label><input type="radio" name="display-mode" value="rich"><span>丰富</span></label>
+                <label><input type="radio" name="display-mode" value="simple"><span>简易</span></label>
+              </div>
+              <p class="setting-hint">简易模式保留中文释义与例句；丰富模式显示全部可用信息。</p>
+            </fieldset>
+            <fieldset class="settings-fieldset"><legend>优先显示</legend>
+              <div class="segmented-control">
+                <label><input type="radio" name="reading-priority" value="spelling"><span>表记</span></label>
+                <label><input type="radio" name="reading-priority" value="reading"><span>读音 / 假名</span></label>
+              </div>
+            </fieldset>
+            <label class="setting-row" for="auto-pronounce"><span><strong>切词后自动发音</strong><small id="pronounce-hint">使用浏览器日语语音</small></span><input id="auto-pronounce" class="setting-switch" type="checkbox"></label>
+          </section>
+
+          <section class="settings-section" aria-labelledby="cycle-title">
+            <div class="settings-section-title"><h3 id="cycle-title">本轮复现间隔</h3><span>按词数</span></div>
+            <p class="setting-hint">标记后，经过以下数量的词条再次出现；对新标记生效。</p>
+            <label class="number-row" for="unknown-after"><span>不认识</span><span><input id="unknown-after" type="number" min="1" max="50" step="1" inputmode="numeric"> 词后</span></label>
+            <label class="number-row" for="fuzzy-after"><span>模糊</span><span><input id="fuzzy-after" type="number" min="1" max="50" step="1" inputmode="numeric"> 词后</span></label>
+          </section>
+
+          <section class="settings-section" aria-labelledby="target-title">
+            <div class="settings-section-title"><h3 id="target-title">每日目标</h3></div>
+            <label class="number-row" for="daily-new-goal"><span>新词</span><span><input id="daily-new-goal" type="number" min="1" max="500" step="1" inputmode="numeric"> 词 / 天</span></label>
+            <label class="number-row" for="daily-review-goal"><span>复习</span><span><input id="daily-review-goal" type="number" min="1" max="500" step="1" inputmode="numeric"> 词 / 天</span></label>
+            <p class="setting-hint">目标用于查看进度，不会中断连续浏览。</p>
+          </section>
+          <button id="help-button" class="settings-help" type="button">查看操作说明 <span aria-hidden="true">↗</span></button>
+        </div>
+      </dialog>
 
       <div id="help-dialog" class="help-overlay" hidden>
         <div class="help-panel" role="dialog" aria-modal="true" aria-labelledby="help-title">
           <button id="close-help" class="close-help" type="button" aria-label="关闭">×</button>
           <p class="help-kicker">HOW TO STUDY</p>
-          <h2 id="help-title">像刷短视频一样，<br />一张卡记一个词。</h2>
-          <p>外部卡片保持固定，内部词条可上下滚动且不显示滚动条。每个词条只出现一次；到达第一条或最后一条时停止。向左滑看词源与用法故事，向右滑返回词卡。</p>
-          <p>先看表记和读音，自己回忆含义，再点击“揭晓释义”。学习记录与用户功能留待后续实现。</p>
-          <button id="start-button" class="start-button" type="button">开始学习</button>
+          <h2 id="help-title">像刷短视频一样，<br />一屏记一个词。</h2>
+          <p>上下滑动切换词条；回忆页上方区域支持左右滑动查看词源故事。</p>
+          <p>首次遇到只显示简略信息。选择“模糊”或“不认识”会显示完整内容，并在后续词条中再次出现；选择“熟记”会自动切到下一词并增加进度。学习状态保存在当前浏览器。</p>
+          <button id="start-button" class="start-button" type="button">明白了</button>
         </div>
       </div>
     </div>

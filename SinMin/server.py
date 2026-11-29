@@ -1,6 +1,7 @@
 """Local lexical database API and static web app."""
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import errno
 import json
 from pathlib import Path
 import sqlite3
@@ -29,7 +30,7 @@ def primary_spelling(db, lexeme_id):
     return row["spelling"] if row else ""
 
 
-def search(db, query):
+def search(db, query, offset=0):
     query = query.strip()[:80]
     if query:
         # Escape LIKE metacharacters so user input is searched literally.
@@ -45,10 +46,21 @@ def search(db, query):
                 SELECT 1 FROM pos_groups p JOIN pronunciations r ON r.pos_group_id = p.id
                 WHERE p.lexeme_id = l.id AND r.reading LIKE ? ESCAPE '\\'
             )
-            ORDER BY l.id LIMIT 50
-        """, (pattern, pattern))
+            ORDER BY l.id LIMIT 50 OFFSET ?
+        """, (pattern, pattern, offset))
+        total = db.execute("""
+            SELECT COUNT(*) FROM lexemes l
+            WHERE EXISTS (
+                SELECT 1 FROM spellings s
+                WHERE s.lexeme_id = l.id AND s.spelling LIKE ? ESCAPE '\\'
+            ) OR EXISTS (
+                SELECT 1 FROM pos_groups p JOIN pronunciations r ON r.pos_group_id = p.id
+                WHERE p.lexeme_id = l.id AND r.reading LIKE ? ESCAPE '\\'
+            )
+        """, (pattern, pattern)).fetchone()[0]
     else:
-        matches = rows(db, "SELECT id, language FROM lexemes ORDER BY id LIMIT 50")
+        matches = rows(db, "SELECT id, language FROM lexemes ORDER BY id LIMIT 50 OFFSET ?", (offset,))
+        total = db.execute("SELECT COUNT(*) FROM lexemes").fetchone()[0]
 
     result = []
     for item in matches:
@@ -75,7 +87,7 @@ def search(db, query):
             "parts_of_speech": pos,
             "preview": definition["definition"] if definition else "",
         })
-    return result
+    return result, total
 
 
 def detail(db, lexeme_id):
@@ -126,6 +138,11 @@ def detail(db, lexeme_id):
     result["extensions"] = rows(db,
         "SELECT content_type, title, body, source_url FROM lexeme_extensions WHERE lexeme_id = ? ORDER BY sort_order, id",
         (lexeme_id,))
+    source = db.execute("""
+        SELECT source_file, source_page, review_status
+        FROM source_entries WHERE lexeme_id = ?
+    """, (lexeme_id,)).fetchone()
+    result["source"] = dict(source) if source else None
     return result
 
 
@@ -151,8 +168,15 @@ class Handler(BaseHTTPRequestHandler):
                     if path == "/api/health":
                         return self.send_json({"ok": True})
                     if path == "/api/search":
-                        query = parse_qs(url.query).get("q", [""])[0]
-                        return self.send_json({"query": query, "results": search(db, query)})
+                        params = parse_qs(url.query)
+                        query = params.get("q", [""])[0]
+                        try:
+                            offset = max(0, int(params.get("offset", ["0"])[0]))
+                        except ValueError:
+                            return self.send_json({"error": "Invalid offset"}, 400)
+                        results, total = search(db, query, offset)
+                        return self.send_json({"query": query, "offset": offset,
+                                               "total": total, "results": results})
                     if path.startswith("/api/lexemes/"):
                         id_text = path.removeprefix("/api/lexemes/")
                         if "/" in id_text:
@@ -181,7 +205,15 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     if not DB_PATH.exists():
         raise SystemExit("数据库不存在。请先运行 python3 seed.py")
-    server = ThreadingHTTPServer(("127.0.0.1", 8765), Handler)
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", 8765), Handler)
+    except OSError as exc:
+        if exc.errno != errno.EADDRINUSE:
+            raise
+        raise SystemExit(
+            "8765 端口已被占用。SinMin 如果已经在运行，请直接打开 "
+            "http://127.0.0.1:8765；如需重启，请先停止旧服务。"
+        ) from None
     print("SinMin 本地网页：http://127.0.0.1:8765", flush=True)
     try:
         server.serve_forever()

@@ -100,3 +100,11 @@ CREATE TABLE lexeme_extensions (
   sort_order INTEGER NOT NULL DEFAULT 0
 );
 
+CREATE TABLE source_entries (
+  lexeme_id INTEGER PRIMARY KEY REFERENCES lexemes(id) ON DELETE CASCADE,
+  source_file TEXT NOT NULL,
+  source_page INTEGER NOT NULL,
+  extraction_method TEXT NOT NULL,
+  review_status TEXT NOT NULL DEFAULT 'needs_review'
+);
+
